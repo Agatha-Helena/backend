@@ -17,6 +17,8 @@ app.get('/', (req,res) => {
     res.send("API CINEMA")
 })
 
+//--------------------------------------------------------------
+
 app.get('/filmes/:id', async (req,res) => {
     try{
         const {id} = req.params
@@ -68,6 +70,8 @@ app.get('/filmes', async (req,res) => {
     }
 })
 
+//--------------------------------------------------------------
+
 app.post('/filmes', async (req,res) => {
     try {
         const{titulo, genero, duracao, classificacao, data_lancamento} = req.body
@@ -108,6 +112,8 @@ app.post('/filmes', async (req,res) => {
         })
     }
 })
+
+//--------------------------------------------------------------
 
 app.put('/filmes/:id', async (req,res) =>{
     try {
@@ -168,6 +174,8 @@ app.put('/filmes/:id', async (req,res) =>{
     }
 })
 
+//--------------------------------------------------------------
+
 app.delete('/filmes/:id', async (req,res) => {
     try{
         const {id} = req.params
@@ -201,5 +209,179 @@ app.delete('/filmes/:id', async (req,res) => {
         })
     }
 })
+
+//--------------------------------------------------------------
+
+app.get('/salas/:id', async(req,res) =>{
+    try{
+        const {id} = req.params
+
+        if(!id || isNaN(id)){
+            return res.status(400).json({
+                sucesso: false,
+                mensagem: 'ID de sala inválido'
+            })
+        }
+
+        const salas = await queryAsync('SELECT * FROM sala WHERE id = ?', [id])
+
+        if(salas.length === 0){
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: 'ID de sala não encontrada'
+            })
+        }
+
+        res.json({
+            sucesso: true,
+            dados: salas[0]
+        })
+    } catch (erro){
+        console.error('Erro ao listar as salas: ', erro)
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar as salas.',
+            erro: erro.message
+        })
+    }
+})
+
+app.get('/salas', async(req,res) =>{
+    try{
+        const salas = await queryAsync('SELECT * FROM sala')
+        res.json({
+            sucesso: true,
+            dados: salas,
+            total: salas.length
+        })
+    } catch (erro){
+        console.error('Erro ao listar salas: ', erro)
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar salas',
+            erro: erro.message
+        })
+    }
+})
+//--------------------------------------------------------------
+
+app.post('/salas', async (req,res) =>{
+
+})
+
+//--------------------------------------------------------------
+
+app.get('/sessoes/:id', async (req,res) =>{
+    try {
+        const {id} = req.params
+
+        if (! id || isNaN (id)){
+            return res.status(400).json({
+                sucesso: false,
+                mensagem: 'ID de sessão inválido'
+            })
+        }
+
+        const sessoes = await queryAsync('SELECT * FROM sessao WHERE id = ?', [id])
+
+        if(sessoes.length === 0){
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: 'ID de sessão não encontrado'
+            })
+        }
+
+        res.json({
+            sucesso: true,
+            dados: sessoes[0]
+        })
+    }
+    catch (erro){
+        console.error('Erro ao listar as sessões:', erro)
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar sessões',
+            erro: erro.message
+        })
+    }
+})
+
+app.get('/sessoes', async(req,res) =>{
+    try{
+        const sessoes = await queryAsync('SELECT * FROM sessao')
+        res.json({
+            sucesso: true,
+            dados: sessoes,
+            total: sessoes.length
+        })
+    } catch (erro){
+        console.error('Erro ao listar sessões:', erro)
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar sessões',
+            erro: erro.message
+        })
+    }
+})
+
+//--------------------------------------------------------------
+
+app.post('/sessoes/:id', async(req,res) => {})
+
+//--------------------------------------------------------------
+
+app.get('/ingressos/:id', async(req,res) => {
+    try{
+        const {id} = req.params
+
+        if(!id || isNaN(id)){
+            return res.status(400).json({
+                sucesso: false,
+                mensagem: 'ID de ingresso inválido'
+            })
+        }
+
+        const ingressos = await queryAsync('SELECT * FROM ingresso WHERE id = ?', [id])
+
+        if(ingressos.length === 0){
+            return res.status(404).json({
+                sucesso: false,
+                mensagem: 'ID de ingresso não encontrado'
+            })
+        }
+
+        res.json({
+            sucesso: true,
+            dados: ingressos[0]
+        })
+    } catch (erro){
+        console.error('Erro ao listar ingressos:', erro),
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar ingressos',
+            erro: erro.message
+        })
+    }
+})
+
+app.get('/ingressos', async(req, res) =>{
+    try{
+        const ingressos = await queryAsync('SELECT * FROM ingresso')
+        res.json({
+            sucesso: true,
+            dados: ingressos,
+            total: ingressos.length
+        })
+    } catch(erro){
+        console.error('Erro ao listar ingressos:', erro)
+        res.status(500).json({
+            sucesso: false,
+            mensagem: 'Erro ao listar ingressos',
+            erro: erro.message
+        })
+    }
+})
+
+//--------------------------------------------------------------
 
 module.exports = app
