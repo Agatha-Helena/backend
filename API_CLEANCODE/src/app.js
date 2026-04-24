@@ -1,4 +1,4 @@
-//Exercício 1
+/* //Exercício 1
 
 app.get('/lista', async (req, res) => {
     try{
@@ -118,6 +118,153 @@ app.delete('/salas/:id', async (req, res) => {
     }
 })
 
-module.exports = app
+module.exports = app */
 
 /*Não compreendido, mas encurtei o código e creio que completei ele ???????????????????????????????????? */
+/* ------------------------------------------------------------------------------------------------------------ */
+/* Corrigido: */
+
+/* EXERCÍCIO 1 */
+
+const validarExistencia = (resultado, res, tipo) =>{
+    if (resultado.length === 0){
+        res.status(404).json({
+            sucesso: false,
+            mensagem: `${tipo} não encontrado(a).`
+        })
+        return false
+    }
+    return true
+}
+
+app.get('/usuarios', async (req, res) =>{
+    try{
+        const listaUsuarios = await queryAsync("SELECT * FROM usuarios")
+        res.status(200).json({
+            sucesso: true,
+            dados: listaUsuarios,
+            total: listaUsuarios.length
+        })
+    } catch (erro){
+        res.status(500).json({
+            sucesso: false,
+            mensagem: "Erro ao listar usuários"
+        })
+    }
+})
+
+app.get("/usuarios/:id", async (req, res) => {
+    try {
+        const {id} = req.params
+        const usuario = await queryAsync ("SELECT * FROM usuariso WHERE id = ?", [id])
+
+        if(!validarExistencia(usuario,res,"Usuario")){
+            return
+        }
+
+        res.status(200).json({
+            sucesso: true,
+            dados: usuario[0]
+        })
+
+    } catch (erro) {
+        res.status(500).json({
+            sucesso: false,
+            mensagem: "Erro ao listar usuários"
+        })
+    }
+})
+
+/* EXERCÍCIO 2 */
+
+const validarDados = ({cliente, valor}) => {
+    if(!cliente || !valor){
+        return "Cliente e valor são obrigatórios."
+    }
+    if(typeof valor !== "number" || valor <= 0){
+        return "Valor inválido."
+    }
+    return null
+}
+
+app.post('/pedidos', async (req,res) => {
+    try{
+        const erro = validarDados(req.body)
+
+        if(erro){
+            return res.status(400).json({
+                sucesso: false,
+                mensagem: erro
+            })
+        }
+
+        await queryAsync("INSERT INTO pedido SET ?", [req.body])
+
+        res.status(201).json({
+            sucesso: true,
+            mensagem: "Pedido cadastrado."
+        })
+    } catch (erro) {
+        res.status(500).json({
+            sucesso: false,
+            mensagem: "Erro ao cadastrar pedido."
+        })
+    }
+})
+
+/* EXERCÍCIO 3 */
+
+app.put("/salas/:id", async (req, res) => {
+    try {
+        const { id } = req.params
+        const dados = req.body
+
+        const sala = await queryAsync("SELECT * FROM salas WHERE id = ?", [id])
+
+        if(validarExistencia(sala, res, "Sala")){
+            return 
+        }
+        if (Object.keys(dados).length === 0){
+            return res.status(400).json({
+                sucesso: false,
+                mensagem: "Nenhum dado enviado."
+            })
+        }
+
+        await queryAsync("UPDATE sala SET ? WHERE id = ?", [dados, id])
+
+        res.json({
+            sucesso: true,
+            mensagem: "Sala atualizada"
+        })
+    } catch (erro){
+        res.status(500).json({
+            sucesso: false,
+            mensagem: "Erro ao atualizar sala."
+        })
+    }
+})
+
+app.delete('/salas/:id', async (req, res) => {
+    try{
+        const {id} = req.params
+
+        const sala = await queryAsync("SELECT * FROM salas WHERE id = ?", [id])
+
+        if(!validarExistencia(sala, res, "Sala")){
+            return
+        }
+
+        await queryAsync("DELETE FROM salas WHERE id = ?", [id])
+
+        res.json({
+            sucesso: true,
+            mensagem: "Sala deletada."
+        })
+    } catch (erro) {
+        res.status(500).json({
+            sucesso: false,
+            mensagem: "Erro ao deletar sala."
+        })
+    }
+})
