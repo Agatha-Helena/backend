@@ -1,4 +1,4 @@
-/* //Exercício 1
+//Exercício 1
 
 app.get('/lista', async (req, res) => {
     try{
@@ -118,7 +118,7 @@ app.delete('/salas/:id', async (req, res) => {
     }
 })
 
-module.exports = app */
+module.exports = app
 
 /*Não compreendido, mas encurtei o código e creio que completei ele ???????????????????????????????????? */
 /* ------------------------------------------------------------------------------------------------------------ */
